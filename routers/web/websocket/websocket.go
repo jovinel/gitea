@@ -46,6 +46,9 @@ func Serve(ctx *context.Context) {
 
 	ch, cancel := pubsub.DefaultBroker.Subscribe(pubsub.UserTopic(ctx.Doer.ID)) // before the snapshot, so no change falls between them
 	defer cancel()
+	repoCh, cancelRepo := pubsub.DefaultBroker.Subscribe(pubsub.RepoActivityTopic)
+	defer cancelRepo()
+	repoFilter := websocket_service.NewRepoActivityFilter(ctx.Doer)
 
 	conn, err := gitea_ws.Accept(ctx.Resp, ctx.Req, nil)
 	if err != nil {
@@ -63,8 +66,7 @@ func Serve(ctx *context.Context) {
 	pingTicker := time.NewTicker(pingInterval)
 	defer pingTicker.Stop()
 
-	send := func(brokerPayload []byte) error {
-		eventDataBytes := websocket_service.EventForSession(brokerPayload, sessionID)
+	write := func(eventDataBytes []byte) error {
 		if eventDataBytes == nil {
 			return nil
 		}
@@ -75,6 +77,9 @@ func Serve(ctx *context.Context) {
 			log.Trace("websocket: write failed: %v", err)
 		}
 		return err
+	}
+	send := func(brokerPayload []byte) error {
+		return write(websocket_service.EventForSession(brokerPayload, sessionID))
 	}
 
 	var backlog [][]byte // published before the snapshot read, so it must not follow the snapshot
@@ -106,6 +111,13 @@ func Serve(ctx *context.Context) {
 				return
 			}
 			if err := send(brokerPayload); err != nil {
+				return
+			}
+		case brokerPayload, ok := <-repoCh:
+			if !ok {
+				return
+			}
+			if err := write(repoFilter.EventFor(wsCtx, brokerPayload)); err != nil {
 				return
 			}
 		}

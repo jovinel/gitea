@@ -1,0 +1,16 @@
+/* live page updates: briefly mark what just appeared, see web_src/js/features/live.ts */
+@keyframes live-inserted {
+  from { background: var(--color-primary-alpha-30); }
+  to { background: transparent; }
+}
+
+.live-inserted {
+  animation: live-inserted 2s ease-out;
+  border-radius: var(--border-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-inserted {
+    animation: none;
+  }
+}

@@ -16,6 +16,7 @@ import (
 	"gitea.dev/services/context"
 	"gitea.dev/services/convert"
 	issue_service "gitea.dev/services/issue"
+	websocket_service "gitea.dev/services/websocket"
 )
 
 // GetIssueCommentReactions list reactions of a comment from an issue
@@ -194,6 +195,8 @@ func changeIssueCommentReaction(ctx *context.APIContext, form api.EditReactionOp
 		ctx.APIError(http.StatusForbidden, "no permission to change reaction")
 		return
 	}
+	// reactions have no notifier hook, so tell the pages showing this issue here
+	defer websocket_service.PublishIssueActivity(comment.Issue)
 
 	if isCreateType {
 		// PostIssueCommentReaction part
@@ -409,6 +412,8 @@ func changeIssueReaction(ctx *context.APIContext, form api.EditReactionOption, i
 		ctx.APIError(http.StatusForbidden, "no permission to change reaction")
 		return
 	}
+	// reactions have no notifier hook, so tell the pages showing this issue here
+	defer websocket_service.PublishIssueActivity(issue)
 
 	if isCreateType {
 		// PostIssueReaction part

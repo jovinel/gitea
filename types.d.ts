@@ -20,6 +20,7 @@ declare module 'idiomorph' {
       morphStyle: 'innerHTML' | 'outerHTML',
       callbacks?: {
         beforeNodeMorphed?: (oldNode: Node, newNode: Node) => boolean,
+        beforeAttributeUpdated?: (attributeName: string, node: Element, mutationType: 'update' | 'remove') => boolean,
       },
     }): Node[];
   }

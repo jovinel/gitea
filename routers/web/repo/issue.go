@@ -34,6 +34,7 @@ import (
 	"gitea.dev/services/convert"
 	"gitea.dev/services/forms"
 	issue_service "gitea.dev/services/issue"
+	websocket_service "gitea.dev/services/websocket"
 )
 
 const (
@@ -481,6 +482,8 @@ func ChangeIssueReaction(ctx *context.Context) {
 	if !canSelfChangeOrAccessContent(ctx, issue, issue.PosterID, perm.AccessModeRead) {
 		return
 	}
+	// reactions have no notifier hook, so tell the pages showing this issue here
+	defer websocket_service.PublishIssueActivity(issue)
 
 	switch ctx.PathParam("action") {
 	case "react":

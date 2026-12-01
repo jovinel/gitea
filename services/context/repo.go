@@ -482,6 +482,9 @@ func repoAssignmentLegacy(ctx *Context, data *repoAssignmentPrepareDataStruct) {
 	}
 
 	ctx.Repo.Repository = repo
+	if ctx.PageData != nil {
+		ctx.PageData["liveRepoId"] = repo.ID // lets the page match "repo-activity" events to itself
+	}
 	ctx.Data["RepoName"] = ctx.Repo.Repository.Name
 	ctx.Data["IsEmptyRepo"] = ctx.Repo.Repository.IsEmpty
 }

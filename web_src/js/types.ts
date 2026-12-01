@@ -87,13 +87,22 @@ export type StopwatchData = {
   seconds: number,
 };
 
+// Something changed in a repository the user can read. It says where, not what: pages that show
+// it fetch themselves again. Keep in sync with services/websocket/repo_activity.go
+export type RepoActivityData = {
+  repoId: number,
+  kind: 'issue' | 'pull' | 'code' | 'status' | 'release' | 'wiki' | 'actions',
+  index?: number, // issue or pull request number
+};
+
 // keep in sync with services/websocket
 export type ServerUserEventMessage =
   {eventType: 'notification-count', eventData: {count: number}} |
   {eventType: 'stopwatches', eventData: Array<StopwatchData>} |
+  {eventType: 'repo-activity', eventData: RepoActivityData} |
   {eventType: 'logout'};
 
-export const serverUserEventTypes = ['notification-count', 'stopwatches', 'logout'] as const satisfies ReadonlyArray<ServerUserEventMessage['eventType']>;
+export const serverUserEventTypes = ['notification-count', 'stopwatches', 'repo-activity', 'logout'] as const satisfies ReadonlyArray<ServerUserEventMessage['eventType']>;
 
 export type UserEventMessage = ServerUserEventMessage |
   {eventType: 'worker-unavailable'} |

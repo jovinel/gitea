@@ -40,6 +40,7 @@ interface Window {
       FolderIcon?: string,
       FolderOpenIcon?: string,
       repoLink?: string,
+      liveRepoId?: number,
       repoActivityTopAuthors?: Array<{
         avatar_link: string,
         commits: number,

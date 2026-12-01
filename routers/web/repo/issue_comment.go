@@ -27,6 +27,7 @@ import (
 	"gitea.dev/services/forms"
 	issue_service "gitea.dev/services/issue"
 	pull_service "gitea.dev/services/pull"
+	websocket_service "gitea.dev/services/websocket"
 )
 
 // NewComment create a comment for issue
@@ -279,6 +280,8 @@ func ChangeCommentReaction(ctx *context.Context) {
 	if comment == nil {
 		return
 	}
+	// reactions have no notifier hook, so tell the pages showing this issue here
+	defer websocket_service.PublishIssueActivity(comment.Issue)
 
 	form := web.GetForm[*forms.ReactionForm](ctx)
 	switch ctx.PathParam("action") {

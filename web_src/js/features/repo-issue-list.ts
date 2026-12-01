@@ -14,9 +14,11 @@ type IssuePosterResponse = {results: IssuePoster[]};
 function initRepoIssueListCheckboxes() {
   const issueSelectAll = document.querySelector<HTMLInputElement>('.issue-checkbox-all');
   if (!issueSelectAll) return; // logged out state
-  const issueCheckboxes = document.querySelectorAll<HTMLInputElement>('.issue-checkbox');
+  // looked up each time: live updates add and remove rows (see features/live.ts)
+  const getIssueCheckboxes = () => document.querySelectorAll<HTMLInputElement>('.issue-checkbox');
 
   const syncIssueSelectionState = () => {
+    const issueCheckboxes = getIssueCheckboxes();
     const checkedCheckboxes = Array.from(issueCheckboxes).filter((el) => el.checked);
     const anyChecked = Boolean(checkedCheckboxes.length);
     const allChecked = anyChecked && checkedCheckboxes.length === issueCheckboxes.length;
@@ -41,12 +43,12 @@ function initRepoIssueListCheckboxes() {
     toolbarLeft.prepend(issueSelectAll);
   };
 
-  for (const el of issueCheckboxes) {
-    el.addEventListener('change', syncIssueSelectionState);
-  }
+  document.addEventListener('change', (e) => {
+    if ((e.target as Element).matches?.('.issue-checkbox')) syncIssueSelectionState();
+  });
 
   issueSelectAll.addEventListener('change', () => {
-    for (const el of issueCheckboxes) {
+    for (const el of getIssueCheckboxes()) {
       el.checked = issueSelectAll.checked;
     }
     syncIssueSelectionState();
